@@ -10,6 +10,7 @@ techniques:
   - initial-letters
   - charade
 difficulty: hard
+minute_cryptic_url: https://www.minutecryptic.com/custom/58f0a5cd-d3c4-49a7-b008-474c6179ee7a
 favourite: false
 rating:
   surface: 8

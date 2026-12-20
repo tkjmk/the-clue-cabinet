@@ -12,6 +12,7 @@ techniques:
   - final-letters
   - hybrid
 difficulty: medium
+minute_cryptic_url: https://www.minutecryptic.com/custom/a1977acf-be8e-4410-a9dd-7f4095138436
 favourite: false
 rating:
   surface: 5

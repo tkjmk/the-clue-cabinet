@@ -9,6 +9,7 @@ date_created: 2026-10-28
 techniques:
   - hidden-word
 difficulty: easy
+minute_cryptic_url: https://www.minutecryptic.com/custom/0f35d2c1-1c32-48c3-a9f2-54be472b7a75
 favourite: false
 rating:
   surface: 7

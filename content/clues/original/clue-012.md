@@ -11,6 +11,7 @@ techniques:
   - homoglyph
   - charade
 difficulty: easy
+minute_cryptic_url: https://www.minutecryptic.com/custom/fa17e672-7370-4521-badd-8b96af37313a
 favourite: false
 rating:
   surface: 6

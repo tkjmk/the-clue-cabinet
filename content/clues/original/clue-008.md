@@ -10,6 +10,7 @@ techniques:
   - rebus
   - andlit
 difficulty: hard
+minute_cryptic_url: https://www.minutecryptic.com/custom/5df60466-2b42-4818-9564-d2e4652cdf79
 favourite: false
 rating:
   surface: 6

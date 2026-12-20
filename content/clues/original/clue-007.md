@@ -9,6 +9,7 @@ date_created: 2026-12-02
 techniques:
   - rebus
 difficulty: hard
+minute_cryptic_url: https://www.minutecryptic.com/custom/7d74e63c-8b56-4e6b-b73d-1cc0bb5f40b6
 favourite: false
 rating:
   surface: 5

@@ -12,6 +12,7 @@ techniques:
   - container
   - hybrid
 difficulty: medium
+minute_cryptic_url: https://www.minutecryptic.com/custom/50098629-6c7f-4fa0-8586-f55d2da4e52a
 favourite: false
 rating:
   surface: 8

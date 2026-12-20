@@ -14,6 +14,7 @@ techniques:
   - anagram
   - hybrid
 difficulty: medium
+minute_cryptic_url: https://www.minutecryptic.com/custom/5b8dbd0e-094f-4adf-b58d-3a3f35f697d2
 favourite: false
 rating:
   surface: 6

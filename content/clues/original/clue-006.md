@@ -9,6 +9,7 @@ date_created: 2026-11-20
 techniques:
   - deletion
 difficulty: hard
+minute_cryptic_url: https://www.minutecryptic.com/custom/9390b540-a760-41a8-874c-d9f36d2c2451
 favourite: false
 rating:
   surface: 6

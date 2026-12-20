@@ -12,6 +12,7 @@ techniques:
   - deletion
   - hybrid
 difficulty: medium
+minute_cryptic_url: https://www.minutecryptic.com/custom/64b44740-0884-410c-97f8-e79faf55db60
 favourite: false
 rating:
   surface: 5

@@ -5,7 +5,7 @@ intro: On why a clue deserves a record.
 
 ## The sugar bowl
 
-Sugar and Two Clues is a personal notebook devoted to writing cryptic crossword clues. Edit this page in `content/pages/about.md`.
+Sugar and Two Clues is a personal notebook devoted to writing cryptic crossword clues. <!--Edit this page in `content/pages/about.md`. -->
 
 ## A working philosophy
 
