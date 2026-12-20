@@ -1,0 +1,214 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Squares from '../../components/Squares.astro';
+import Tags from '../../components/Tags.astro';
+import Origin from '../../components/Origin.astro';
+import { getClues, type Clue } from '../../utils/data';
+import { annotate, enumerationTotal, formatDate, isoDate, letters } from '../../utils/text';
+import { label } from '../../utils/techniques';
+
+export async function getStaticPaths() {
+  const clues = await getClues();
+  return clues.map((clue) => {
+    // Previous / next stay within the same collection, oldest to newest.
+    const shelf = clues.filter((c) => c.original === clue.original).reverse();
+    const i = shelf.findIndex((c) => c.id === clue.id);
+    return { params: { id: clue.id }, props: { clue, prev: shelf[i - 1], next: shelf[i + 1] } };
+  });
+}
+const { clue, prev, next } = Astro.props as { clue: Clue; prev?: Clue; next?: Clue };
+const d = clue.data;
+const p = d.parsing;
+const { Content } = await render(clue.entry);
+const hasBody = !!clue.entry.body?.trim();
+const drafts = [...d.drafts].sort((a, b) => a.version - b.version);
+const runs = p && clue.wording ? annotate(clue.wording, [
+  ...(p.definition ? [{ text: p.definition, role: 'definition' }] : []),
+  ...p.components,
+]) : [];
+const scores = [
+  ['Surface reading', d.rating?.surface],
+  ['Wordplay elegance', d.rating?.wordplay],
+  ['Fairness and solvability', d.rating?.fairness],
+  ['Originality and ingenuity', d.rating?.originality],
+].filter((x): x is [string, number] => x[1] != null);
+const name = `${clue.original ? 'Clue' : 'Collected clue'} No. ${clue.number}`;
+---
+<Base
+  title={name}
+  description={clue.wording ?? `A cryptic clue by ${clue.setter}, with notes.`}
+  crumbs={[{ label: 'The Archive', href: '/archive/' }, { label: name }]}
+>
+  <article class="clue-page" data-clue={clue.id}>
+    <header class="presentation">
+      <p class="meta"><Origin clue={clue} /></p>
+      <h1>
+        <span class="number">{name}{d.title && `: ${d.title}`}</span>
+        <span class="clue-display">{clue.wording ?? `Wording not reproduced here (${d.enumeration})`}</span>
+      </h1>
+      {!clue.wording && d.source?.url && <p><a href={d.source.url} rel="noopener">Read the clue at its source</a></p>}
+      <dl class="facts">
+        <div><dt>Enumeration</dt><dd>{d.enumeration}</dd></div>
+        <div><dt>Date</dt><dd><time datetime={isoDate(d.date_created)}>{formatDate(d.date_created)}</time></dd></div>
+        {d.difficulty && <div><dt>Difficulty</dt><dd class="cap">{d.difficulty}</dd></div>}
+        {clue.overall != null && <div><dt>My rating</dt><dd>{clue.overall} / 10</dd></div>}
+        <div class="wide"><dt>Construction</dt><dd><Tags techniques={d.techniques} /></dd></div>
+      </dl>
+    </header>
+
+    <div class="reveals">
+      <div class="answer">
+        <Squares enumeration={d.enumeration} class="blank" />
+        <details data-reveal="answer">
+          <summary>Reveal answer</summary>
+          <Squares enumeration={d.enumeration} answer={d.answer} />
+        </details>
+      </div>
+
+      {p && (
+        <details data-reveal="parsing">
+          <summary>Reveal parsing</summary>
+          <section aria-label="Cryptic parsing">
+            {runs.length > 0 && (
+              <>
+                <p class="annotated">
+                  {runs.map((r) => r.role ? <mark class={`r-${r.role}`}>{r.text}</mark> : r.text)}
+                </p>
+                <p class="key"><mark class="r-definition">definition</mark> <mark class="r-fodder">fodder</mark> <mark class="r-indicator">indicator</mark> <mark class="r-link">link</mark></p>
+              </>
+            )}
+            <dl class="summary-list">
+              {p.definition && <><dt>Definition</dt><dd>{p.definition}</dd></>}
+              {p.wordplay && <><dt>Wordplay</dt><dd>{p.wordplay}</dd></>}
+              {p.link_words.length > 0 && <><dt>Link words</dt><dd>{p.link_words.join(', ')}</dd></>}
+            </dl>
+            {p.components.length > 0 && (
+              <table class="parsing">
+                <caption>Components</caption>
+                <thead><tr><th scope="col">Component</th><th scope="col">Text</th><th scope="col">Function</th><th scope="col">Explanation</th></tr></thead>
+                <tbody>
+                  {p.components.map((c, i) => (
+                    <tr>
+                      <td data-th="Component">{i + 1}</td>
+                      <td data-th="Text">{c.text}</td>
+                      <td data-th="Function" class="cap">{c.role}</td>
+                      <td data-th="Explanation">{c.explanation}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            {p.operations.length > 0 && (
+              <>
+                <h3>Operations, in order</h3>
+                <ol class="operations">
+                  {p.operations.map((o) => (
+                    <li>
+                      <p><strong>{label(o.type)}</strong>{o.input && <span class="transform">{o.input}{o.output && <> <span aria-label="becomes">→</span> {o.output}</>}</span>}</p>
+                      {o.explanation && <p>{o.explanation}</p>}
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )}
+            {p.explanation && <><h3>How the answer is built</h3><p>{p.explanation}</p></>}
+            <h3>Enumeration check</h3>
+            <p>{d.answer} has {letters(d.answer).length} letters; the enumeration ({d.enumeration}) asks for {enumerationTotal(d.enumeration)}. They agree.</p>
+            {p.surface && <><h3>Surface reading</h3><p>{p.surface}</p></>}
+          </section>
+        </details>
+      )}
+
+      {(hasBody || d.why_admired || d.lessons) && (
+        <details data-reveal="notes">
+          <summary>Reveal construction notes</summary>
+          <div class="prose">
+            {d.why_admired && <><h2>Why I admire it</h2><p>{d.why_admired}</p></>}
+            {d.lessons && <><h2>What I learned</h2><p>{d.lessons}</p></>}
+            <Content />
+          </div>
+        </details>
+      )}
+    </div>
+
+    {(scores.length > 0 || d.rating?.assessment) && (
+      <section class="split">
+        <h2 class="side-head">Assessment</h2>
+        <div>
+          {scores.length > 0 && (
+            <dl class="scores">
+              {scores.map(([k, v]) => (
+                <div><dt>{k}</dt><dd><span class="meter" aria-hidden="true"><span style={`width:${v * 10}%`}></span></span>{v}</dd></div>
+              ))}
+            </dl>
+          )}
+          {d.rating?.assessment && (
+            <details data-reveal="assessment">
+              <summary>Read the written assessment (may give the answer away)</summary>
+              <p>{d.rating.assessment}</p>
+            </details>
+          )}
+        </div>
+      </section>
+    )}
+
+    {drafts.length > 0 && (
+      <section class="split">
+        <h2 class="side-head">Version history</h2>
+        <details data-reveal="history">
+          <summary>Show {drafts.length} {drafts.length === 1 ? 'draft' : 'drafts'} (may give the answer away)</summary>
+          <ol class="history">
+            {drafts.map((v, i) => (
+              <li>
+                <h3>Draft {v.version} <time datetime={isoDate(v.date)}>{formatDate(v.date)}</time></h3>
+                {i > 0 && <p class="previous"><span class="sr-only">Previous wording: </span><del>{drafts[i - 1].clue}</del></p>}
+                <p class="revised">{v.clue}</p>
+                {v.note && <p>{v.note}</p>}
+                <p class="meta">{v.outcome === 'abandoned' || (!v.outcome && i < drafts.length - 1) ? 'Abandoned' : 'Retained'}</p>
+              </li>
+            ))}
+          </ol>
+          {drafts.length > 1 && (
+            <div class="compare" data-drafts={JSON.stringify(drafts.map((v) => [v.version, v.clue]))}>
+              <h3>Compare two versions</h3>
+              <div class="pair">
+                {[0, drafts.length - 1].map((pick, side) => (
+                  <div>
+                    <label>{side ? 'Second version' : 'First version'}
+                      <select>{drafts.map((v, i) => <option value={i} selected={i === pick}>Draft {v.version}</option>)}</select>
+                    </label>
+                    <p class="compared">{drafts[pick].clue}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </details>
+      </section>
+    )}
+
+    {!clue.original && (
+      <section class="split">
+        <h2 class="side-head">Source and attribution</h2>
+        <dl class="summary-list">
+          <dt>Setter</dt><dd>{d.source!.setter}</dd>
+          {d.source!.publication && <><dt>Publication</dt><dd>{d.source!.publication}</dd></>}
+          {d.source!.url && <><dt>Original</dt><dd><a href={d.source!.url} rel="noopener">{d.source!.url}</a></dd></>}
+          {d.source!.date_encountered && <><dt>Encountered</dt><dd>{formatDate(d.source!.date_encountered)}</dd></>}
+          {clue.wording && <><dt>Permission</dt><dd>{d.source!.permission}</dd></>}
+        </dl>
+      </section>
+    )}
+
+    <p class="persist js-only">
+      <label><input type="checkbox" id="keep" /> Keep answers and notes open on every clue</label>
+    </p>
+
+    <nav class="pager" aria-label="Neighbouring clues">
+      {prev ? <a href={prev.url} rel="prev"><span>Previous</span> No. {prev.number}</a> : <span />}
+      {next ? <a href={next.url} rel="next"><span>Next</span> No. {next.number}</a> : <span />}
+    </nav>
+  </article>
+  <script src="../../scripts/clue.ts"></script>
+</Base>

@@ -1,0 +1,105 @@
+---
+import Base from '../layouts/Base.astro';
+import Bars from '../components/Bars.astro';
+import { countDrafts, forStats, getClues } from '../utils/data';
+import { computeStats } from '../utils/stats';
+import { label } from '../utils/techniques';
+
+const { rows, demoOnly } = forStats(await getClues());
+const s = computeStats(rows);
+const drafts = await countDrafts();
+const find = (id: string) => rows.find((r) => r.id === id)!;
+const monthName = (m: string) =>
+  new Date(`${m}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const months = s.months.slice(-24);
+
+// Cumulative line, drawn at build time.
+const W = 600, H = 180;
+const top = s.months.at(-1)?.total ?? 1;
+const points = s.months.map((m, i) => [
+  s.months.length > 1 ? (i / (s.months.length - 1)) * W : W,
+  H - (m.total / top) * H,
+]);
+const figures: [string, string | number][] = [
+  ['Original clues', s.originals],
+  ['Collected clues', s.collected],
+  ['Published clues', s.published],
+  ['Drafts and unpublished notes', drafts],
+  ['Average personal rating', s.averageRating ?? 'None yet'],
+  ['Techniques used', s.techniques.length],
+  ['Revised clues', s.revised],
+  ['Clues with multiple operations', s.multiOperation],
+  ['Average revisions per clue', s.averageRevisions ?? 'None yet'],
+];
+---
+<Base title="The Ledger" crumbs={[{ label: 'The Ledger' }]}>
+  <header class="page-head">
+    <h1>The Ledger</h1>
+    <p>Reckoned from the clue files each time the site is published. Apart from the collected count, every figure concerns my own constructions.</p>
+    {demoOnly && <p class="notice">All the figures below describe fictional demonstration entries. They will be dropped as soon as a real original clue is published.</p>}
+  </header>
+
+  <section class="split">
+    <h2 class="side-head">In summary</h2>
+    <dl class="ledger-lines">
+      {figures.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+    </dl>
+  </section>
+
+  <section class="split">
+    <h2 class="side-head">Highest rated</h2>
+    {s.highest.length ? (
+      <ol class="register">
+        {s.highest.map((h) => (
+          <li><span class="num">{h.overall}</span><div><a class="entry-clue" href={find(h.id).url}>{find(h.id).name}</a></div></li>
+        ))}
+      </ol>
+    ) : <p class="meta">No rated clues yet.</p>}
+  </section>
+
+  <section class="split">
+    <h2 class="side-head">Techniques</h2>
+    <div>
+      <h3>Frequency</h3>
+      <Bars rows={s.techniques.map(([t, n]) => [label(t), n])} />
+      <h3>Average rating by technique</h3>
+      <Bars tone="gold" max={10} rows={s.ratingByTechnique.map(([t, r]) => [label(t), r])} />
+      <h3>Common combinations</h3>
+      <Bars rows={s.combinations.map(([c, n]) => [c.split('+').map(label).join(' with '), n])} empty="No clue yet combines two techniques." />
+      <h3>Favourite indicators</h3>
+      <Bars tone="gold" rows={s.indicators} empty="No indicators have been recorded yet." />
+    </div>
+  </section>
+
+  <section class="split">
+    <h2 class="side-head">Progress</h2>
+    <div>
+      <h3>Clues constructed per month</h3>
+      <Bars rows={months.map((m) => [monthName(m.month), m.count])} />
+      <h3>Clues constructed per year</h3>
+      <Bars tone="gold" rows={s.years} />
+      {points.length > 1 && (
+        <figure class="progress">
+          <figcaption><h3>The collection over time</h3></figcaption>
+          <svg viewBox={`-4 -8 ${W + 8} ${H + 16}`} role="img" aria-label={`Total original clues grew to ${top}`}>
+            <line x1="0" y1={H} x2={W} y2={H} />
+            <polyline points={points.map((p) => p.join(',')).join(' ')} />
+            <circle cx={points.at(-1)![0]} cy={points.at(-1)![1]} r="4" />
+          </svg>
+          <p class="axis"><span>{monthName(s.months[0].month)}</span><span>{top} {top === 1 ? 'clue' : 'clues'} by {monthName(s.months.at(-1)!.month)}</span></p>
+        </figure>
+      )}
+    </div>
+  </section>
+
+  <section class="split">
+    <h2 class="side-head">Most revised</h2>
+    {s.mostRevised.length ? (
+      <ol class="register">
+        {s.mostRevised.map((h) => (
+          <li><span class="num">{h.drafts - 1}</span><div><a class="entry-clue" href={find(h.id).url}>{find(h.id).name}</a><p class="meta">{h.drafts - 1 === 1 ? 'revision' : 'revisions'}</p></div></li>
+        ))}
+      </ol>
+    ) : <p class="meta">No clue has been revised yet.</p>}
+  </section>
+</Base>

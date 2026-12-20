@@ -1,0 +1,120 @@
+---
+import Base from '../layouts/Base.astro';
+import Tags from '../components/Tags.astro';
+import Origin from '../components/Origin.astro';
+import { getClues } from '../utils/data';
+import { formatDate, isoDate } from '../utils/text';
+import { label } from '../utils/techniques';
+
+const clues = await getClues();
+const shelves = [
+  { key: 'original', title: 'My Constructions', note: 'Clues I have written.', list: clues.filter((c) => c.original) },
+  { key: 'collected', title: 'Collected Clues', note: 'By other setters, kept to admire and study.', list: clues.filter((c) => !c.original) },
+];
+const used = [...new Set(clues.flatMap((c) => c.data.techniques))].sort((a, b) => label(a).localeCompare(label(b)));
+const publications = [...new Set(clues.map((c) => c.data.source?.publication).filter(Boolean))].sort();
+---
+<Base title="The Archive" crumbs={[{ label: 'The Archive' }]}>
+  <header class="page-head">
+    <h1>The Archive</h1>
+    <p>Answers stay covered until you ask for them.</p>
+  </header>
+
+  <form class="filters js-only" id="filters" role="search">
+    <label class="search">Search the archive
+      <input type="search" name="q" placeholder="Wording, setter or publication" autocomplete="off" />
+    </label>
+    <label class="check"><input type="checkbox" name="deep" /> Also search answers and notes (may reveal answers)</label>
+    <fieldset class="segmented">
+      <legend>Collection</legend>
+      {[['', 'Both'], ['original', 'My constructions'], ['collected', 'Collected']].map(([v, t]) => (
+        <label><input type="radio" name="collection" value={v} checked={v === ''} /><span>{t}</span></label>
+      ))}
+    </fieldset>
+    <details class="more-filters">
+      <summary>More filters</summary>
+      <fieldset class="techs">
+        <legend>Technique (any of those ticked)</legend>
+        {used.map((t) => <label><input type="checkbox" name="technique" value={t} /> {label(t)}</label>)}
+      </fieldset>
+      <div class="fields">
+        <label>Difficulty
+          <select name="difficulty"><option value="">Any</option>{['easy', 'medium', 'hard', 'fiendish'].map((v) => <option value={v}>{v[0].toUpperCase() + v.slice(1)}</option>)}</select>
+        </label>
+        <label>Rating at least
+          <select name="rating"><option value="">Any</option>{[5, 6, 7, 8, 9].map((v) => <option value={v}>{v}</option>)}</select>
+        </label>
+        <label>From <input type="date" name="from" /></label>
+        <label>To <input type="date" name="to" /></label>
+        {publications.length > 0 && (
+          <label>Publication
+            <select name="publication"><option value="">Any</option>{publications.map((v) => <option value={v!}>{v}</option>)}</select>
+          </label>
+        )}
+        <label class="check"><input type="checkbox" name="favourite" /> Favourites only</label>
+      </div>
+    </details>
+    <div class="toolbar">
+      <label>Sort
+        <select name="sort">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="rating">Highest rated</option>
+          <option value="lowest">Lowest rated</option>
+        </select>
+      </label>
+      <fieldset class="segmented">
+        <legend class="sr-only">Layout</legend>
+        {['list', 'grid'].map((v) => (
+          <label><input type="radio" name="view" value={v} checked={v === 'list'} /><span>{v === 'list' ? 'List' : 'Grid'}</span></label>
+        ))}
+      </fieldset>
+      <button type="reset" class="link">Clear all</button>
+    </div>
+    <p id="count" class="meta" aria-live="polite"></p>
+  </form>
+
+  <div id="shelves" data-view="list">
+    {shelves.map((shelf) => (
+      <section class="shelf" data-shelf={shelf.key} aria-labelledby={`${shelf.key}-h`}>
+        <header><h2 id={`${shelf.key}-h`}>{shelf.title}</h2><p>{shelf.note}</p></header>
+        <ul class="catalogue">
+          {shelf.list.map((c) => (
+            <li
+              data-id={c.id}
+              data-collection={shelf.key}
+              data-text={[c.wording, c.data.title, c.setter, c.data.source?.publication, `no. ${c.number}`].filter(Boolean).join(' ').toLowerCase()}
+              data-techniques={c.data.techniques.join(' ')}
+              data-difficulty={c.data.difficulty ?? ''}
+              data-rating={c.overall ?? ''}
+              data-date={isoDate(c.data.date_created)}
+              data-favourite={c.data.favourite ? '1' : ''}
+              data-publication={c.data.source?.publication ?? ''}
+            >
+              <span class="num">{c.number}</span>
+              <div class="body">
+                <a class="entry-clue" href={c.url}>{c.wording ?? `A clue by ${c.setter}, wording not reproduced (${c.data.enumeration})`}</a>
+                <Tags techniques={c.data.techniques} />
+                <p class="meta">
+                  <Origin clue={c} />
+                  <span>({c.data.enumeration})</span>
+                  <time datetime={isoDate(c.data.date_created)}>{formatDate(c.data.date_created)}</time>
+                  {c.data.difficulty && <span class="cap">{c.data.difficulty}</span>}
+                  {c.overall != null && <span>Rated {c.overall}</span>}
+                  {c.data.favourite && <span class="fav">★ Favourite</span>}
+                </p>
+                <details class="peek"><summary>Show answer</summary><span>{c.data.answer}</span></details>
+              </div>
+            </li>
+          ))}
+        </ul>
+        {shelf.list.length === 0 && <p class="empty">Nothing on this shelf yet.</p>}
+      </section>
+    ))}
+  </div>
+  <div id="none" class="empty" hidden>
+    <p>No clues match. Try removing a filter or searching for fewer words.</p>
+  </div>
+  <p class="centre"><button type="button" id="show-more" hidden>Show more clues</button></p>
+  <script src="../scripts/archive.ts"></script>
+</Base>

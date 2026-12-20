@@ -1,0 +1,114 @@
+---
+import '@fontsource/cormorant-garamond/500.css';
+import '@fontsource/cormorant-garamond/600.css';
+import '@fontsource/cormorant-garamond/500-italic.css';
+import '@fontsource-variable/source-sans-3';
+import '../styles/global.css';
+import { SITE } from '../site.config';
+import { PREVIEWING } from '../utils/data';
+
+interface Props {
+  title?: string;
+  description?: string;
+  crumbs?: { label: string; href?: string }[];
+}
+const { title, description = SITE.description, crumbs } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name}: ${SITE.tagline}`;
+const url = new URL(Astro.url.pathname, Astro.site);
+const image = new URL('/og.png', Astro.site);
+const nav = [
+  ['/', 'Home'],
+  ['/archive/', 'The Archive'],
+  ['/workshop/', 'The Workshop'],
+  ['/ledger/', 'The Ledger'],
+  ['/about/', 'About'],
+];
+const current = (href: string) =>
+  href === '/'
+    ? Astro.url.pathname === '/'
+    : Astro.url.pathname.startsWith(href) ||
+      (href === '/archive/' && Astro.url.pathname.startsWith('/clues/'));
+---
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      // Runs before the page is drawn, so the wrong theme never flashes.
+      (function () {
+        var pref = 'dark';
+        try { pref = localStorage.getItem('theme') || 'dark'; } catch (e) {}
+        var light = pref === 'light' || (pref === 'system' && matchMedia('(prefers-color-scheme: light)').matches);
+        document.documentElement.dataset.theme = light ? 'light' : 'dark';
+        document.documentElement.dataset.pref = pref;
+        document.documentElement.classList.add('js');
+      })();
+    </script>
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    {PREVIEWING && <p class="previewing">Local preview: drafts are visible to you here and are left out of the published site.</p>}
+    <header class="masthead wrap">
+      <a class="wordmark" href="/">{SITE.name}</a>
+      <nav aria-label="Main">
+        <ul>
+          {nav.map(([href, name]) => (
+            <li><a href={href} aria-current={current(href) ? 'page' : undefined}>{name}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <fieldset class="themes">
+        <legend class="sr-only">Colour theme</legend>
+        {['dark', 'light', 'system'].map((t) => (
+          <label><input type="radio" name="theme" value={t} /><span>{t[0].toUpperCase() + t.slice(1)}</span></label>
+        ))}
+      </fieldset>
+    </header>
+    <main id="main" class="wrap">
+      {crumbs && (
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/">Home</a></li>
+            {crumbs.map((c) => (
+              <li>{c.href ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>
+            ))}
+          </ol>
+        </nav>
+      )}
+      <slot />
+    </main>
+    <footer class="colophon wrap">
+      <p><em>{SITE.name}</em>, {SITE.tagline.toLowerCase()}.</p>
+      <p>Original clues © {SITE.author}. Collected clues remain the work of their setters.</p>
+    </footer>
+    <script>
+      const root = document.documentElement;
+      const light = matchMedia('(prefers-color-scheme: light)');
+      const apply = (pref: string) => {
+        root.dataset.pref = pref;
+        root.dataset.theme = pref === 'light' || (pref === 'system' && light.matches) ? 'light' : 'dark';
+      };
+      for (const input of document.querySelectorAll<HTMLInputElement>('input[name="theme"]')) {
+        input.checked = input.value === root.dataset.pref;
+        input.addEventListener('change', () => {
+          apply(input.value);
+          try { localStorage.setItem('theme', input.value); } catch {}
+        });
+      }
+      light.addEventListener('change', () => apply(root.dataset.pref ?? 'dark'));
+    </script>
+  </body>
+</html>

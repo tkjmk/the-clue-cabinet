@@ -1,0 +1,99 @@
+---
+import Base from '../layouts/Base.astro';
+import Squares from '../components/Squares.astro';
+import Origin from '../components/Origin.astro';
+import { SITE } from '../site.config';
+import { getClues, forStats } from '../utils/data';
+import { computeStats } from '../utils/stats';
+import { formatDate } from '../utils/text';
+import { label } from '../utils/techniques';
+
+const clues = await getClues();
+const originals = clues.filter((c) => c.original);
+// Your own clues take precedence over the demonstrations.
+const real = originals.filter((c) => !c.data.demo);
+const pool = real.length ? real : originals;
+const featured =
+  pool.find((c) => c.data.featured) ??
+  [...pool].sort((a, b) => (b.overall ?? 0) - (a.overall ?? 0))[0];
+const recent = clues.slice(0, 5);
+const favourites = clues.filter((c) => !c.original && c.data.favourite).slice(0, 3);
+const { rows, demoOnly } = forStats(clues);
+const s = computeStats(rows);
+---
+<Base>
+  <section class="title-page">
+    <h1>{SITE.name}</h1>
+    <p class="tagline">{SITE.tagline}</p>
+    <p class="intro">
+      The Clue Cabinet is an ongoing study of cryptic construction: an archive of clues, their
+      parsing, their evolution and the small pleasures of a well-crafted piece of wordplay.
+    </p>
+  </section>
+
+  {featured ? (
+    <section class="featured" aria-labelledby="featured-h">
+      <h2 id="featured-h" class="side-head">A clue from the cabinet</h2>
+      <div>
+        <p class="clue-display"><a href={featured.url}>{featured.wording}</a></p>
+        <Squares enumeration={featured.data.enumeration} />
+        <p class="dateline">{`No. ${featured.number}, ${formatDate(featured.data.date_created)}. `}<a href={featured.url}>Open it to reveal the answer and parsing</a></p>
+        {featured.data.demo && <p><span class="demo">Fictional demonstration</span></p>}
+      </div>
+    </section>
+  ) : (
+    <p class="empty">No clue has been published yet.</p>
+  )}
+
+  <section class="split">
+    <h2 class="side-head">Recently added</h2>
+    <ol class="register">
+      {recent.map((c) => (
+        <li>
+          <span class="num">{c.number}</span>
+          <div>
+            <a class="entry-clue" href={c.url}>{c.wording ?? `A clue by ${c.setter} (${c.data.enumeration})`}</a>
+            <p class="meta"><Origin clue={c} /></p>
+          </div>
+        </li>
+      ))}
+      <li class="more"><a href="/archive/">Browse the full archive</a></li>
+    </ol>
+  </section>
+
+  {favourites.length > 0 && (
+    <section class="split">
+      <h2 class="side-head">Favourites by other setters</h2>
+      <div class="quotes">
+        {favourites.map((c) => (
+          <figure>
+            <blockquote><a href={c.url}>{c.wording ?? `Wording not reproduced (${c.data.enumeration})`}</a></blockquote>
+            <figcaption><Origin clue={c} /></figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="split">
+    <h2 class="side-head">Construction so far</h2>
+    <div>
+      <p class="figures">
+        <strong>{s.originals}</strong>{s.originals === 1 ? ' original clue' : ' original clues'}{' and '}<strong>{s.collected}</strong>{' collected. '}
+        {s.averageRating != null && <>Mean self-rating <strong>{s.averageRating}</strong>{' out of 10. '}</>}
+        {s.techniques[0] && <>Most used device: <strong>{label(s.techniques[0][0]).toLowerCase()}</strong>.</>}
+      </p>
+      {demoOnly && <p class="meta">These figures currently count the fictional demonstration entries.</p>}
+      <p><a href="/ledger/">Read the Ledger</a></p>
+    </div>
+  </section>
+
+  <section class="split">
+    <h2 class="side-head">On construction</h2>
+    <div class="prose">
+      <p class="pull">A good clue says one thing and means another, and is honest about both.</p>
+      <p>Every entry here records the finished wording and also the route to it: the discarded drafts, the choice of indicator and the doubts about fairness.</p>
+      <p><a href="/about/">The philosophy in full</a></p>
+    </div>
+  </section>
+</Base>

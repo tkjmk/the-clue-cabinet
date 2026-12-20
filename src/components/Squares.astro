@@ -1,0 +1,24 @@
+---
+// The signature of the site: an answer drawn as crossword squares.
+import { letters, parseEnumeration } from '../utils/text';
+interface Props { enumeration: string; answer?: string; class?: string }
+const { enumeration, answer } = Astro.props;
+const all = answer ? [...letters(answer)] : [];
+let at = 0;
+const words = parseEnumeration(enumeration).map((p) => ({
+  before: p.before,
+  cells: Array.from({ length: p.length }, () => all[at++] ?? ''),
+}));
+---
+<div
+  class:list={['squares', Astro.props.class]}
+  role="img"
+  aria-label={answer ? `Answer: ${answer}` : `${enumeration} letters`}
+>
+  {words.map((w) => (
+    <>
+      {w.before && <span class="sep">{w.before === ',' ? '' : w.before}</span>}
+      <span class="word">{w.cells.map((c) => <span class="cell">{c}</span>)}</span>
+    </>
+  ))}
+</div>

@@ -1,0 +1,13 @@
+---
+// Ruled horizontal bars. The number is always printed, so nothing relies on colour or width.
+interface Props { rows: [string, number][]; max?: number; empty?: string; tone?: 'gold' | 'wine' }
+const { rows, empty = 'Nothing to chart yet.', tone = 'wine' } = Astro.props;
+const max = Astro.props.max ?? Math.max(1, ...rows.map((r) => r[1]));
+---
+{rows.length ? (
+  <dl class={`bars ${tone}`}>
+    {rows.map(([name, n]) => (
+      <div><dt>{name}</dt><dd><span class="track" aria-hidden="true"><span style={`width:${(n / max) * 100}%`}></span></span><span>{n}</span></dd></div>
+    ))}
+  </dl>
+) : <p class="meta">{empty}</p>}

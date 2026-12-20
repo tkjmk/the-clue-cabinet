@@ -1,0 +1,9 @@
+---
+import type { Clue } from '../utils/data';
+const { clue } = Astro.props as { clue: Clue };
+---
+<span class:list={['origin', clue.original ? 'is-original' : 'is-collected']}>
+  {clue.original ? 'My construction' : `Collected: ${clue.setter}`}
+</span>
+{clue.data.demo && <span class="demo">Fictional demonstration</span>}
+{clue.data.status !== 'published' && <span class="demo">Draft</span>}

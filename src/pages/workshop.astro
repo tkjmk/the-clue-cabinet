@@ -1,0 +1,71 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { getClues, getWorkshop } from '../utils/data';
+import { formatDate, isoDate } from '../utils/text';
+
+const entries = await Promise.all(
+  (await getWorkshop()).map(async (e) => ({ ...e.data, Content: (await render(e)).Content })),
+);
+const groups = [
+  ['in-progress', 'On the bench'],
+  ['idea', 'Unfinished ideas'],
+  ['alternative', 'Alternative wordings'],
+  ['experiment', 'Experiments'],
+  ['abandoned', 'Abandoned constructions'],
+].map(([kind, title]) => ({ title, list: entries.filter((e) => e.kind === kind) }))
+ .filter((g) => g.list.length);
+const revised = (await getClues())
+  .filter((c) => c.original && c.data.drafts.length > 1)
+  .map((c) => ({ c, last: c.data.drafts.reduce((a, b) => (b.version > a.version ? b : a)) }))
+  .sort((a, b) => +b.last.date - +a.last.date)
+  .slice(0, 20);
+---
+<Base title="The Workshop" crumbs={[{ label: 'The Workshop' }]}>
+  <header class="page-head">
+    <h1>The Workshop</h1>
+    <p>Working notes, half-ideas and things that did not come off. Expect spoilers.</p>
+  </header>
+
+  {groups.map((g) => (
+    <section class="split">
+      <h2 class="side-head">{g.title}</h2>
+      <div>
+        {g.list.map((e) => (
+          <article class="note" id={e.id}>
+            <h3>{e.title}</h3>
+            <p class="meta">
+              <time datetime={isoDate(e.updated ?? e.date)}>{formatDate(e.updated ?? e.date)}</time>
+              {e.demo && <span class="demo">Fictional demonstration</span>}
+              {e.status !== 'published' && <span class="demo">Draft</span>}
+            </p>
+            {e.wordings.length > 0 && (
+              <ul class="wordings">
+                {e.wordings.map((w) => <li><span class="revised">{w.text}</span>{w.note && <span>{w.note}</span>}</li>)}
+              </ul>
+            )}
+            <div class="prose"><e.Content /></div>
+          </article>
+        ))}
+      </div>
+    </section>
+  ))}
+  {groups.length === 0 && <p class="empty">The bench is clear. No working notes have been published.</p>}
+
+  {revised.length > 0 && (
+    <section class="split">
+      <h2 class="side-head">Recent revisions</h2>
+      <ol class="register">
+        {revised.map(({ c, last }) => (
+          <li>
+            <span class="num">{c.number}</span>
+            <div>
+              <a class="entry-clue" href={c.url}>{c.wording}</a>
+              <p class="meta">Draft {last.version}, {formatDate(last.date)}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+</Base>

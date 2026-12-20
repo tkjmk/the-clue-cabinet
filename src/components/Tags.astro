@@ -1,0 +1,7 @@
+---
+import { label } from '../utils/techniques';
+const { techniques } = Astro.props as { techniques: string[] };
+---
+<ul class="tags" aria-label="Techniques">
+  {techniques.map((t) => <li><a href={`/archive/?technique=${t}`}>{label(t)}</a></li>)}
+</ul>
