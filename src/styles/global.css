@@ -154,8 +154,9 @@ main { min-height: 65vh; padding-bottom: 4rem; }
 .intro { max-width: 30rem; color: var(--ink-2); font-size: 1.15rem; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.5rem; }
 .hero-art { position: relative; justify-self: center; width: min(100%, 27rem); }
-.bubble { position: absolute; z-index: 1; top: 2%; left: -2%; margin: 0; padding: 0.75rem 1.3rem; background: var(--panel); color: var(--ink); border: 2.5px solid var(--line); border-radius: 55% 45% 50% 50% / 60% 55% 45% 40%; font: 800 1.25rem/1.1 var(--display); box-shadow: 3px 3px 0 var(--shadow); transform-origin: 80% 100%; animation: pop 0.45s 0.55s cubic-bezier(.3,1.5,.5,1) both; }
-.bubble::after { content: ''; position: absolute; right: 1.6rem; bottom: -0.9rem; width: 1.3rem; height: 1.3rem; background: var(--panel); border-right: 2.5px solid var(--line); border-bottom: 2.5px solid var(--line); transform: skewX(20deg) rotate(35deg); }
+.bubble { position: absolute; z-index: 1; top: -17%; right: 2%; margin: 0; padding: 0.7rem 1.3rem 0.8rem; background: var(--panel); color: var(--ink); border: 2.5px solid var(--line); border-radius: 1.5rem; font: 800 1.45rem/1.1 var(--display); box-shadow: 3px 3px 0 var(--shadow); transform-origin: 20% 100%; animation: pop 0.45s 0.55s cubic-bezier(.3,1.5,.5,1) both; }
+.bubble span { display: block; color: var(--head); }
+.bubble::after { content: ''; position: absolute; left: 2rem; bottom: -0.75rem; width: 1.2rem; height: 1.2rem; background: var(--panel); border-left: 2.5px solid var(--line); border-bottom: 2.5px solid var(--line); transform: rotate(-45deg) skew(12deg, 12deg); }
 .featured { background: var(--panel); border: 3px solid var(--line); border-radius: 1.8rem; box-shadow: 8px 8px 0 var(--shadow); padding: clamp(1.5rem, 5vw, 3rem); margin: 0 0 2rem; display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 1rem 2rem; }
 .clue-display { display: block; font: 700 clamp(2rem, 5vw, 3.2rem)/1.12 var(--display); font-stretch: 90%; color: var(--ink); margin: 0 0 1.5rem; text-wrap: balance; overflow-wrap: anywhere; }
 .clue-display a { color: var(--ink); text-decoration: none; }
@@ -326,7 +327,7 @@ ins { text-decoration-thickness: 3px; background: color-mix(in srgb, var(--gold)
   .masthead { justify-content: center; }
   .wordmark { width: 100%; justify-content: center; }
   .masthead nav ul { justify-content: center; border-radius: 1.4rem; }
-  .bubble { left: 0; }
+  .bubble { right: 0; top: -14%; }
   /* Parsing table becomes a stack of labelled entries */
   .parsing thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .parsing, .parsing caption, .parsing tbody, .parsing tr, .parsing td { display: block; }

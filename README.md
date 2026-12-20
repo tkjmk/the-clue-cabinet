@@ -148,7 +148,7 @@ Each clue file has a line `minute_cryptic_url:` in its frontmatter. Paste your M
 
 ### The mascot
 
-The sugar cube ("Lump") is drawn in `src/components/Mascot.astro`. It is a placeholder: replace that one file and the home page, 404 page and header logo all change. The round avatar in the footer and the favicon come from `public/sugarcane.png`, `public/favicon.png` and `public/apple-touch-icon.png`.
+The sugar cube ("Dr. Cane") is drawn in `src/components/Mascot.astro`. It is a placeholder: replace that one file and the home page, 404 page and header logo all change. The round avatar in the footer and the favicon come from `public/sugarcane.png`, `public/favicon.png` and `public/apple-touch-icon.png`.
 
 ### Sections
 
