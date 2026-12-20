@@ -1,11 +1,10 @@
 ---
-import '@fontsource/cormorant-garamond/500.css';
-import '@fontsource/cormorant-garamond/600.css';
-import '@fontsource/cormorant-garamond/500-italic.css';
+import '@fontsource-variable/bricolage-grotesque/wdth.css';
 import '@fontsource-variable/source-sans-3';
 import '../styles/global.css';
 import { SITE } from '../site.config';
 import { PREVIEWING } from '../utils/data';
+import Mascot from '../components/Mascot.astro';
 
 interface Props {
   title?: string;
@@ -18,10 +17,10 @@ const url = new URL(Astro.url.pathname, Astro.site);
 const image = new URL('/og.png', Astro.site);
 const nav = [
   ['/', 'Home'],
-  ['/archive/', 'The Archive'],
-  ['/workshop/', 'The Workshop'],
-  ['/ledger/', 'The Ledger'],
-  ['/about/', 'About'],
+  ['/archive/', 'The Sugar Bowl'],
+  ['/workshop/', 'The Brew Room'],
+  ['/ledger/', 'The Sugar Count'],
+  ['/about/', 'About the Brew'],
 ];
 const current = (href: string) =>
   href === '/'
@@ -30,15 +29,15 @@ const current = (href: string) =>
       (href === '/archive/' && Astro.url.pathname.startsWith('/clues/'));
 ---
 <!doctype html>
-<html lang="en-GB" data-theme="dark">
+<html lang="en-GB" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline>
       // Runs before the page is drawn, so the wrong theme never flashes.
       (function () {
-        var pref = 'dark';
-        try { pref = localStorage.getItem('theme') || 'dark'; } catch (e) {}
+        var pref = 'light';
+        try { pref = localStorage.getItem('theme') || 'light'; } catch (e) {}
         var light = pref === 'light' || (pref === 'system' && matchMedia('(prefers-color-scheme: light)').matches);
         document.documentElement.dataset.theme = light ? 'light' : 'dark';
         document.documentElement.dataset.pref = pref;
@@ -48,7 +47,8 @@ const current = (href: string) =>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={url} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:title" content={fullTitle} />
@@ -62,7 +62,10 @@ const current = (href: string) =>
     <a class="skip" href="#main">Skip to content</a>
     {PREVIEWING && <p class="previewing">Local preview: drafts are visible to you here and are left out of the published site.</p>}
     <header class="masthead wrap">
-      <a class="wordmark" href="/">{SITE.name}</a>
+      <a class="wordmark" href="/" aria-label={`${SITE.name}, home`}>
+        <Mascot crop="head" class="wordmark-cube" />
+        <span>{SITE.name}</span>
+      </a>
       <nav aria-label="Main">
         <ul>
           {nav.map(([href, name]) => (
@@ -72,7 +75,7 @@ const current = (href: string) =>
       </nav>
       <fieldset class="themes">
         <legend class="sr-only">Colour theme</legend>
-        {['dark', 'light', 'system'].map((t) => (
+        {['light', 'dark', 'system'].map((t) => (
           <label><input type="radio" name="theme" value={t} /><span>{t[0].toUpperCase() + t.slice(1)}</span></label>
         ))}
       </fieldset>
@@ -91,8 +94,11 @@ const current = (href: string) =>
       <slot />
     </main>
     <footer class="colophon wrap">
-      <p><em>{SITE.name}</em>, {SITE.tagline.toLowerCase()}.</p>
-      <p>Original clues © {SITE.author}. Collected clues remain the work of their setters.</p>
+      <img class="stamp" src="/sugarcane.png" alt="" width="56" height="56" />
+      <div>
+        <p><strong>{SITE.name}</strong>: {SITE.tagline.toLowerCase()}.</p>
+        <p>Original clues © {SITE.author}. Collected clues remain the work of their setters.</p>
+      </div>
     </footer>
     <script>
       const root = document.documentElement;
@@ -108,7 +114,7 @@ const current = (href: string) =>
           try { localStorage.setItem('theme', input.value); } catch {}
         });
       }
-      light.addEventListener('change', () => apply(root.dataset.pref ?? 'dark'));
+      light.addEventListener('change', () => apply(root.dataset.pref ?? 'light'));
     </script>
   </body>
 </html>

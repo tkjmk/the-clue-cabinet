@@ -32,6 +32,7 @@ techniques:
   - anagram
 difficulty: medium        # easy | medium | hard | fiendish
 favourite: false
+minute_cryptic_url:       # optional: paste your Minute Cryptic link here
 rating:
   # overall: 8            # optional; otherwise averaged from the four below
   surface:

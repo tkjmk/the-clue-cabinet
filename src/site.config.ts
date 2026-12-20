@@ -1,7 +1,7 @@
 export const SITE = {
-  name: 'The Clue Cabinet',
-  tagline: 'A Journal of Cryptic Construction',
+  name: 'Sugar and Two Clues',
+  tagline: 'Dis-solving clues with hot tea',
   author: 'My name', // ← your name, as it should appear on your clues
   description:
-    'An ongoing study of cryptic construction: an archive of clues, their parsing, their evolution and the small pleasures of a well-crafted piece of wordplay.',
+    'A notebook of cryptic clue writing: my own clues, how they are built and how they changed, plus favourites by other setters.',
 };

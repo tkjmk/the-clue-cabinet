@@ -38,11 +38,14 @@ const name = `${clue.original ? 'Clue' : 'Collected clue'} No. ${clue.number}`;
 <Base
   title={name}
   description={clue.wording ?? `A cryptic clue by ${clue.setter}, with notes.`}
-  crumbs={[{ label: 'The Archive', href: '/archive/' }, { label: name }]}
+  crumbs={[{ label: 'The Sugar Bowl', href: '/archive/' }, { label: name }]}
 >
   <article class="clue-page" data-clue={clue.id}>
     <header class="presentation">
       <p class="meta"><Origin clue={clue} /></p>
+      {d.minute_cryptic_url && (
+        <p class="solve"><a href={d.minute_cryptic_url} target="_blank" rel="noopener noreferrer">Solve on Minute Cryptic<span class="sr-only"> (opens in a new tab)</span></a></p>
+      )}
       <h1>
         <span class="number">{name}{d.title && `: ${d.title}`}</span>
         <span class="clue-display">{clue.wording ?? `Wording not reproduced here (${d.enumeration})`}</span>

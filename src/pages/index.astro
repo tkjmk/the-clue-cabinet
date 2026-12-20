@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Squares from '../components/Squares.astro';
 import Origin from '../components/Origin.astro';
+import Mascot from '../components/Mascot.astro';
 import { SITE } from '../site.config';
 import { getClues, forStats } from '../utils/data';
 import { computeStats } from '../utils/stats';
@@ -22,18 +23,32 @@ const { rows, demoOnly } = forStats(clues);
 const s = computeStats(rows);
 ---
 <Base>
-  <section class="title-page">
-    <h1>{SITE.name}</h1>
-    <p class="tagline">{SITE.tagline}</p>
-    <p class="intro">
-      The Clue Cabinet is an ongoing study of cryptic construction: an archive of clues, their
-      parsing, their evolution and the small pleasures of a well-crafted piece of wordplay.
-    </p>
+  <section class="hero">
+    <div class="hero-copy">
+      <h1>
+        <span>Sugar</span>
+        <span>and two</span>
+        <span>clues</span>
+      </h1>
+      <p class="tagline">{SITE.tagline}</p>
+      <p class="intro">
+        A notebook of cryptic clue writing: my own clues, how they are built and how they
+        changed, plus favourites by other setters.
+      </p>
+      <p class="actions">
+        <a class="button primary" href="/archive/">Open the Sugar Bowl</a>
+        <a class="button" href="/about/">About the Brew</a>
+      </p>
+    </div>
+    <div class="hero-art">
+      <p class="bubble">One lump or two?</p>
+      <Mascot />
+    </div>
   </section>
 
   {featured ? (
     <section class="featured" aria-labelledby="featured-h">
-      <h2 id="featured-h" class="side-head">A clue from the cabinet</h2>
+      <h2 id="featured-h" class="side-head">A clue to start with</h2>
       <div>
         <p class="clue-display"><a href={featured.url}>{featured.wording}</a></p>
         <Squares enumeration={featured.data.enumeration} />
@@ -57,13 +72,13 @@ const s = computeStats(rows);
           </div>
         </li>
       ))}
-      <li class="more"><a href="/archive/">Browse the full archive</a></li>
+      <li class="more"><a href="/archive/">Open the Sugar Bowl</a></li>
     </ol>
   </section>
 
   {favourites.length > 0 && (
     <section class="split">
-      <h2 class="side-head">Favourites by other setters</h2>
+      <h2 class="side-head">Favourites from the Tea Leaves</h2>
       <div class="quotes">
         {favourites.map((c) => (
           <figure>
@@ -84,7 +99,7 @@ const s = computeStats(rows);
         {s.techniques[0] && <>Most used device: <strong>{label(s.techniques[0][0]).toLowerCase()}</strong>.</>}
       </p>
       {demoOnly && <p class="meta">These figures currently count the fictional demonstration entries.</p>}
-      <p><a href="/ledger/">Read the Ledger</a></p>
+      <p><a href="/ledger/">Visit the Sugar Count</a></p>
     </div>
   </section>
 
@@ -92,8 +107,8 @@ const s = computeStats(rows);
     <h2 class="side-head">On construction</h2>
     <div class="prose">
       <p class="pull">A good clue says one thing and means another, and is honest about both.</p>
-      <p>Every entry here records the finished wording and also the route to it: the discarded drafts, the choice of indicator and the doubts about fairness.</p>
-      <p><a href="/about/">The philosophy in full</a></p>
+      <p>Every entry records the finished wording and also the route to it: the discarded drafts, the choice of indicator and the doubts about fairness.</p>
+      <p><a href="/about/">About the Brew</a></p>
     </div>
   </section>
 </Base>

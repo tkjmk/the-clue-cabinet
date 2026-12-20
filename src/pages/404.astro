@@ -1,9 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
+import Mascot from '../components/Mascot.astro';
 ---
 <Base title="Page not found">
-  <header class="page-head">
-    <h1>That drawer is empty</h1>
-    <p>The page may have moved or been unpublished. <a href="/archive/">Search the archive</a></p>
+  <header class="page-head lost">
+    <Mascot crop="head" class="lost-cube" />
+    <div>
+      <h1>That page has dissolved</h1>
+      <p>It may have moved or been unpublished. <a href="/archive/">Back to the Sugar Bowl</a></p>
+    </div>
   </header>
 </Base>

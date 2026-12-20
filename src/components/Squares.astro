@@ -7,7 +7,7 @@ const all = answer ? [...letters(answer)] : [];
 let at = 0;
 const words = parseEnumeration(enumeration).map((p) => ({
   before: p.before,
-  cells: Array.from({ length: p.length }, () => all[at++] ?? ''),
+  cells: Array.from({ length: p.length }, () => ({ letter: all[at] ?? '', i: at++ })),
 }));
 ---
 <div
@@ -18,7 +18,7 @@ const words = parseEnumeration(enumeration).map((p) => ({
   {words.map((w) => (
     <>
       {w.before && <span class="sep">{w.before === ',' ? '' : w.before}</span>}
-      <span class="word">{w.cells.map((c) => <span class="cell">{c}</span>)}</span>
+      <span class="word">{w.cells.map((c) => <span class="cell" style={`--i:${c.i}`}>{c.letter}</span>)}</span>
     </>
   ))}
 </div>

@@ -35,6 +35,8 @@ const clues = defineCollection({
       difficulty: z.enum(['easy', 'medium', 'hard', 'fiendish']).nullish(),
       favourite: z.boolean().default(false),
       featured: z.boolean().default(false),
+      /** Optional link to the interactive version on Minute Cryptic. */
+      minute_cryptic_url: z.url().nullish(),
       rating: z
         .strictObject({
           overall: score.nullish(),

@@ -1,4 +1,4 @@
-# The Clue Cabinet
+# Sugar and Two Clues
 
 *A Journal of Cryptic Construction.* A static website built with Astro. Your clues are Markdown files; there is no database and no login.
 
@@ -131,7 +131,7 @@ drafts:
 
 Visitors can compare any two versions side by side. A clue with one draft entry counts as unrevised.
 
-## 6. Collected clues and the Workshop
+## 6. Collected clues and the Brew Room
 
 ```
 npm run new -- collected
@@ -141,6 +141,18 @@ npm run new -- workshop
 For collected clues, `source.setter` is required. The wording is shown **only** if you set `show_clue: true` and give both `clue` and `permission`. Otherwise the page shows your notes and a link to the source.
 
 Note that the answer, parsing components, notes and versions are still shown (behind reveal controls). If you do not have permission, do not quote the clue inside those fields. `private_notes` is never published.
+
+### Linking to Minute Cryptic
+
+Each clue file has a line `minute_cryptic_url:` in its frontmatter. Paste your Minute Cryptic link after it and the clue page shows a small "Solve on Minute Cryptic" link at the top. Leave it empty and nothing appears. It must be a full address starting with `https://`.
+
+### The mascot
+
+The sugar cube ("Lump") is drawn in `src/components/Mascot.astro`. It is a placeholder: replace that one file and the home page, 404 page and header logo all change. The round avatar in the footer and the favicon come from `public/sugarcane.png`, `public/favicon.png` and `public/apple-touch-icon.png`.
+
+### Sections
+
+Archive is **The Sugar Bowl**, Workshop is **The Brew Room**, Ledger is **The Sugar Count**, About is **About the Brew**. The web addresses are unchanged (`/archive/`, `/workshop/`, `/ledger/`, `/about/`). The site opens in the light theme; Dark and System are one click away.
 
 ### Publishing and unpublishing
 

@@ -1,0 +1,118 @@
+---
+// "Lump", a temporary sugar-cube mascot. It lives entirely in this one file, so
+// a commissioned mascot can replace it later without touching any page.
+// crop="full" shows the whole character; crop="head" shows just the cube and face.
+interface Props { crop?: 'full' | 'head'; class?: string }
+const { crop = 'full' } = Astro.props;
+const viewBox = crop === 'head' ? '98 112 240 240' : '0 0 460 500';
+---
+<svg
+  class:list={['mascot', `mascot--${crop}`, Astro.props.class]}
+  viewBox={viewBox}
+  role="img"
+  aria-label="Lump, a cheerful sugar cube holding a cup of tea"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  {crop === 'full' && (
+    <>
+      <circle class="m-blob" cx="215" cy="262" r="178" />
+      <path class="m-spark" d="M58 112 q4 -26 8 0 q26 4 0 8 q-4 26 -8 0 q-26 -4 0 -8z" />
+      <path class="m-spark" d="M404 292 q3 -20 6 0 q20 3 0 6 q-3 20 -6 0 q-20 -3 0 -6z" />
+      <path class="m-spark" d="M92 352 q3 -18 6 0 q18 3 0 6 q-3 18 -6 0 q-18 -3 0 -6z" />
+      <ellipse class="m-shadow" cx="215" cy="468" rx="104" ry="13" />
+    </>
+  )}
+
+  {crop === 'full' && (
+    <g class="limbs">
+      <!-- legs -->
+      <path class="m-line" d="M168 338 C168 378 152 398 144 420" />
+      <path class="m-line" d="M246 338 C250 368 270 380 284 400" />
+      <!-- shoes -->
+      <g class="m-shoe" transform="translate(0 0)">
+        <path d="M100 432 C98 410 126 404 150 412 C174 420 180 442 162 452 L106 452 C100 450 98 442 100 432Z" />
+        <path class="m-sole" d="M101 444 H170" />
+      </g>
+      <g class="m-shoe" transform="rotate(-18 292 410)">
+        <path d="M248 428 C246 406 274 400 298 408 C322 416 328 438 310 448 L254 448 C248 446 246 438 248 428Z" />
+        <path class="m-sole" d="M249 440 H318" />
+      </g>
+      <!-- waving arm, on the left -->
+      <path class="m-line" d="M122 262 C96 262 74 244 64 216" />
+      <g class="m-glove" transform="translate(-6 -10)">
+        <path d="M44 206 C36 190 42 168 53 166 C59 165 61 171 61 176 C61 163 65 155 73 156 C80 157 80 165 79 173 C83 166 91 166 94 171 C97 178 92 190 90 200 C94 216 78 228 62 226 C50 224 46 214 44 206Z" />
+      </g>
+      <!-- teacup arm, on the right -->
+      <path class="m-line" d="M322 238 C352 242 368 224 366 196" />
+    </g>
+  )}
+
+  <!-- the cube -->
+  <path class="m-cube-side" d="M290 170 L322 132 L322 300 L290 340 Z" />
+  <path class="m-cube-top" d="M120 170 L152 132 L322 132 L290 170 Z" />
+  <rect class="m-cube-front" x="120" y="170" width="170" height="170" rx="16" />
+  <g class="m-crystals">
+    <circle cx="176" cy="150" r="3.5" /><circle cx="236" cy="146" r="3" /><circle cx="270" cy="154" r="2.5" />
+    <circle cx="140" cy="318" r="3" /><circle cx="272" cy="312" r="3.5" /><circle cx="304" cy="190" r="2.5" /><circle cx="306" cy="262" r="3" />
+  </g>
+
+  <!-- the face -->
+  <path class="m-line m-brow" d="M148 196 Q168 182 190 192" />
+  <path class="m-line m-brow" d="M222 192 Q244 182 264 196" />
+  <ellipse class="m-eye" cx="170" cy="226" rx="17" ry="22" />
+  <ellipse class="m-eye" cx="241" cy="226" rx="17" ry="22" />
+  <circle class="m-pupil" cx="174" cy="230" r="9" /><circle class="m-pupil" cx="245" cy="230" r="9" />
+  <circle class="m-glint" cx="178" cy="225" r="3.2" /><circle class="m-glint" cx="249" cy="225" r="3.2" />
+  <circle class="m-cheek" cx="146" cy="268" r="12" /><circle class="m-cheek" cx="266" cy="268" r="12" />
+  <path class="m-mouth" d="M164 262 Q206 342 248 262 Z" />
+  <path class="m-teeth" d="M172 266 Q206 288 240 266 Q206 262 172 266 Z" />
+  <path class="m-tongue" d="M186 300 Q206 288 226 300 Q206 322 186 300 Z" />
+
+  {crop === 'full' && (
+    <g class="tea">
+      <!-- steam -->
+      <path class="m-steam" d="M384 112 C374 100 394 94 384 80" />
+      <path class="m-steam" d="M406 114 C397 103 415 98 406 86" />
+      <!-- saucer and cup -->
+      <ellipse class="m-saucer" cx="396" cy="178" rx="38" ry="7" />
+      <path class="m-cup" d="M360 126 H432 C432 156 418 174 396 174 C374 174 360 156 360 126 Z" />
+      <path class="m-band" d="M364 142 Q396 154 428 142" />
+      <ellipse class="m-tea" cx="396" cy="126" rx="36" ry="8" />
+      <!-- the glove holding the handle -->
+      <g class="m-glove"><circle cx="360" cy="176" r="18" /><path d="M350 168 q10 -10 22 0" fill="none" /></g>
+    </g>
+  )}
+</svg>
+
+<style is:global>
+  .mascot { display: block; overflow: visible; --m-ink: #2b151b; --m-gold: #ebb75a; --m-milk: #fff9ea; --m-wine: #702d3b; --m-blue: #4a5d6e; }
+  .mascot * { stroke: var(--m-ink); stroke-width: 6; }
+  .m-blob { fill: var(--m-gold); stroke: none !important; }
+  .m-shadow { fill: var(--m-ink); opacity: 0.2; stroke: none !important; }
+  .m-spark { fill: var(--m-milk); stroke-width: 3 !important; }
+  .m-line { fill: none; stroke-width: 8 !important; }
+  .m-brow { stroke-width: 5 !important; }
+  .m-shoe path:first-child { fill: var(--m-wine); }
+  .m-sole { fill: none; stroke: var(--m-gold) !important; stroke-width: 6 !important; }
+  .m-glove path, .m-glove circle { fill: #fff; stroke-width: 5; }
+  .m-cube-front { fill: var(--m-milk); }
+  .m-cube-top { fill: #fff; }
+  .m-cube-side { fill: #ead9b6; }
+  .m-crystals circle { fill: var(--m-gold); stroke: none !important; }
+  .m-eye { fill: #fff; stroke-width: 5; }
+  .m-pupil { fill: var(--m-ink); stroke: none !important; }
+  .m-glint { fill: #fff; stroke: none !important; }
+  .m-cheek { fill: #f2a9a3; opacity: 0.85; stroke: none !important; }
+  .m-mouth { fill: var(--m-wine); stroke-width: 5; }
+  .m-teeth { fill: #fff; stroke: none !important; }
+  .m-tongue { fill: #e8707e; stroke: none !important; }
+  .m-steam { fill: none; stroke-width: 4 !important; }
+  .m-saucer { fill: var(--m-blue); stroke-width: 4; }
+  .m-cup { fill: var(--m-milk); stroke-width: 5; }
+  .m-band { fill: none; stroke: var(--m-blue) !important; stroke-width: 7 !important; }
+  .m-tea { fill: #b5733c; stroke-width: 4; }
+  .mascot--head .limbs, .mascot--head .tea { display: none; }
+  @keyframes hop-in { 0% { transform: translateY(40px) scale(.94); opacity: 0; } 60% { transform: translateY(-10px) scale(1.02); opacity: 1; } 100% { transform: none; } }
+  .hero .mascot { animation: hop-in 0.7s cubic-bezier(.3,1.4,.5,1) both; }
+</style>
